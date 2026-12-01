@@ -1,45 +1,33 @@
 /**
  * osesp.ts — Scraper for Osesp / Sala São Paulo
- * Source: https://osesp.art.br/agenda
- *
- * The Osesp website renders its agenda with static HTML pagination.
- * Each event card is in a <article class="event-item"> element.
- *
- * robots.txt: Disallows /admin*, /wp-admin — public /agenda is allowed.
- * Rate limiting: polite 1-second delay between page fetches.
- *
- * VENUE_ID must exist in the `venues` table. Set OSESP_VENUE_ID in .env.
+ * Source: https://osesp.art.br/osesp/pt/concertos-ingressos
  */
 
 import * as cheerio from "cheerio";
 import type { ScrapedEvent } from "../lib/upsertEvents";
 
 const BASE_URL = "https://osesp.art.br";
-const AGENDA_URL = `${BASE_URL}/agenda`;
+const AGENDA_URL = `${BASE_URL}/osesp/pt/concertos-ingressos`;
 const VENUE_ID = process.env.OSESP_VENUE_ID ?? "";
 
 function sleep(ms: number) {
-  return new Promise((r) => setTimeout(r, ms));
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-/** Fetches a URL with a browser-like UA to avoid trivial bot blocks. */
 async function fetchPage(url: string): Promise<string> {
-  const res = await fetch(url, {
+  const response = await fetch(url, {
     headers: {
-      "User-Agent":
-        "Mozilla/5.0 (compatible; ClassicaSP-Scraper/1.0; +https://classicasp.com.br)",
+      "User-Agent": "ClassicaSP/1.0 (+https://classicasp.com.br)",
       Accept: "text/html,application/xhtml+xml",
     },
   });
-  if (!res.ok) throw new Error(`HTTP ${res.status} fetching ${url}`);
-  return res.text();
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status} fetching ${url}`);
+  }
+  return response.text();
 }
 
-/**
- * Parses a Brazilian date string like "15 de março de 2025, 20h30"
- * and returns an ISO-8601 timestamp (America/Sao_Paulo offset -03:00).
- */
-function parseBrDate(raw: string): string | null {
+function parseBrDate(rawDate: string, rawTime: string): string | null {
   const months: Record<string, string> = {
     janeiro: "01",
     fevereiro: "02",
@@ -54,18 +42,33 @@ function parseBrDate(raw: string): string | null {
     novembro: "11",
     dezembro: "12",
   };
-
-  // e.g. "15 de março de 2025, 20h30" or "15 de março de 2025"
-  const m = raw
+  const dateMatch = rawDate
     .toLowerCase()
-    .match(/(\d{1,2})\s+de\s+(\w+)\s+de\s+(\d{4})(?:,?\s*(\d{1,2})h(\d{2})?)?/);
-  if (!m) return null;
+    .match(/(\d{1,2})\s+de\s+([\p{L}]+)\s+de\s+(\d{4})/iu);
+  if (!dateMatch) return null;
 
-  const [, day, monthName, year, hour = "20", minute = "00"] = m;
+  const [, day, monthName, year] = dateMatch;
   const month = months[monthName];
   if (!month) return null;
 
-  return `${year}-${month}-${day.padStart(2, "0")}T${hour.padStart(2, "0")}:${minute}-03:00`;
+  const timeMatch = rawTime.match(/(\d{1,2}):(\d{2})/);
+  const hour = timeMatch?.[1] ?? "20";
+  const minute = timeMatch?.[2] ?? "00";
+
+  return `${year}-${month}-${day.padStart(2, "0")}T${hour.padStart(2, "0")}:${minute}:00-03:00`;
+}
+
+function parseStartAt(eventHref: string | undefined, cardText: string): string | null {
+  if (eventHref) {
+    const date = new URL(eventHref, BASE_URL).searchParams.get("date");
+    if (date && !Number.isNaN(Date.parse(date))) {
+      return new Date(date).toISOString();
+    }
+  }
+
+  const date = cardText.match(/Data:\s*([^]*?)(?=Horário:|Duração:|Valor:|$)/i)?.[1];
+  const time = cardText.match(/Horário:\s*([^\n]*)/i)?.[1] ?? "";
+  return date ? parseBrDate(date, time) : null;
 }
 
 export async function scrapeOsesp(): Promise<ScrapedEvent[]> {
@@ -75,82 +78,61 @@ export async function scrapeOsesp(): Promise<ScrapedEvent[]> {
   }
 
   const events: ScrapedEvent[] = [];
-  let page = 1;
-  const MAX_PAGES = 5;
+  let totalPages = 1;
 
-  while (page <= MAX_PAGES) {
-    const url = page === 1 ? AGENDA_URL : `${AGENDA_URL}?pagina=${page}`;
+  for (let page = 1; page <= totalPages; page++) {
+    const url = new URL(AGENDA_URL);
+    url.searchParams.set("pageconcerts", String(page));
+
     let html: string;
-
     try {
-      html = await fetchPage(url);
-    } catch (err) {
-      console.error(`[osesp] Failed to fetch page ${page}:`, err);
+      html = await fetchPage(url.toString());
+    } catch (error) {
+      console.error(`[osesp] Failed to fetch page ${page}:`, error);
       break;
     }
 
     const $ = cheerio.load(html);
+    const cards = $(".card").filter((_, element) => $(element).find("h3").length > 0);
 
-    // Osesp uses a list of event cards; selectors may need adjustment after DOM inspection.
-    // Primary selector pattern observed on osesp.art.br as of 2025.
-    const cards = $("article.event-item, .agenda-item, .concerto-item");
-
-    if (cards.length === 0) {
-      // No more event cards — stop pagination
-      break;
+    if (page === 1) {
+      const pageCount = Number($("#totalPagesconcerts").attr("data-total"));
+      if (Number.isInteger(pageCount) && pageCount > 0) {
+        totalPages = pageCount;
+      }
     }
 
-    cards.each((_, el) => {
-      const $el = $(el);
-
-      const title =
-        $el.find(".event-title, h2, h3").first().text().trim() ||
-        $el.find("a").first().attr("title")?.trim();
-
+    cards.each((_, element) => {
+      const card = $(element);
+      const titleLink = card.find("h3 a[href]").first();
+      const title = titleLink.text().trim();
       if (!title) return;
 
-      const rawDate = $el
-        .find(".event-date, .date, time")
-        .first()
-        .text()
-        .trim();
-      const start_at = parseBrDate(rawDate);
-      if (!start_at) return; // skip events we cannot parse a date for
+      const start_at = parseStartAt(titleLink.attr("href"), card.text());
+      if (!start_at) return;
 
-      const relLink =
-        $el.find("a[href]").first().attr("href") ?? "";
-      const ticket_url = relLink.startsWith("http")
-        ? relLink
-        : relLink
-        ? `${BASE_URL}${relLink}`
-        : null;
-
-      const image_url =
-        $el.find("img").first().attr("src") ??
-        $el.find("img").first().attr("data-src") ??
-        null;
-
-      const description_pt =
-        $el.find(".event-description, .description, p").first().text().trim() ||
-        null;
+      const ticketLink = card.find("a[href]").toArray().find((anchor) =>
+        /ingresso|comprar/i.test($(anchor).text())
+      );
+      const rawImage =
+        card.find("img").first().attr("src") ??
+        card.find("img").first().attr("data-src");
+      const description_pt = card.find("p").first().text().trim() || null;
 
       events.push({
         title_pt: title,
         description_pt,
         venue_id: VENUE_ID,
         start_at,
-        image_url: image_url
-          ? image_url.startsWith("http")
-            ? image_url
-            : `${BASE_URL}${image_url}`
+        image_url: rawImage ? new URL(rawImage, BASE_URL).toString() : null,
+        ticket_url: ticketLink
+          ? new URL($(ticketLink).attr("href")!, BASE_URL).toString()
           : null,
-        ticket_url,
         source: "scraper",
       });
     });
 
-    page++;
-    await sleep(1000);
+    if (page < totalPages) await sleep(1000);
   }
 
   console.log(`[osesp] Scraped ${events.length} events`);

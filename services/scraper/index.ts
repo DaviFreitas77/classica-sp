@@ -8,7 +8,7 @@
  * or from repo root:
  *   npm run scrape
  *
- * Required env vars (can be in .env.local at repo root or a local .env here):
+ * Required env vars (can be in .env.local/.env at repo root or a local .env here):
  *   NEXT_PUBLIC_SUPABASE_URL
  *   SUPABASE_SERVICE_ROLE_KEY
  *   OSESP_VENUE_ID
@@ -19,18 +19,13 @@
 
 import * as dotenv from "dotenv";
 import * as path from "path";
+import type { ScrapedEvent } from "./lib/upsertEvents";
 
-
-// Load .env from repo root (two levels up from services/scraper/)
+// Load environment files before dynamically importing modules that use them.
+dotenv.config({ path: path.resolve(__dirname, "../../.env.local") });
 dotenv.config({ path: path.resolve(__dirname, "../../.env") });
 // Also try a local .env if present
 dotenv.config({ path: path.resolve(__dirname, ".env") });
-
-import { scrapeOsesp } from "./scrapers/osesp";
-import { scrapeMunicipal } from "./scrapers/municipal";
-import { scrapeSaoPedro } from "./scrapers/saopedro";
-import { scrapeCulturaArtistica } from "./scrapers/culturaartistica";
-import { upsertEvents, type ScrapedEvent } from "./lib/upsertEvents";
 
 interface ScraperResult {
   source: string;
@@ -39,9 +34,12 @@ interface ScraperResult {
   error?: string;
 }
 
+type UpsertEvents = (events: ScrapedEvent[]) => Promise<number>;
+
 async function runScraper(
   name: string,
-  fn: () => Promise<ScrapedEvent[]>
+  fn: () => Promise<ScrapedEvent[]>,
+  upsertEvents: UpsertEvents
 ): Promise<ScraperResult> {
   try {
     const events = await fn();
@@ -55,14 +53,28 @@ async function runScraper(
 }
 
 async function main() {
+  const [
+    { scrapeOsesp },
+    { scrapeMunicipal },
+    { scrapeSaoPedro },
+    { scrapeCulturaArtistica },
+    { upsertEvents },
+  ] = await Promise.all([
+    import("./scrapers/osesp"),
+    import("./scrapers/municipal"),
+    import("./scrapers/saopedro"),
+    import("./scrapers/culturaartistica"),
+    import("./lib/upsertEvents"),
+  ]);
+
   console.log("🎼 Clássica SP — Scraper starting\n");
   const start = Date.now();
 
   const results = await Promise.allSettled([
-    runScraper("osesp", scrapeOsesp),
-    runScraper("municipal", scrapeMunicipal),
-    runScraper("saopedro", scrapeSaoPedro),
-    runScraper("culturaartistica", scrapeCulturaArtistica),
+    runScraper("osesp", scrapeOsesp, upsertEvents),
+    runScraper("municipal", scrapeMunicipal, upsertEvents),
+    runScraper("saopedro", scrapeSaoPedro, upsertEvents),
+    runScraper("culturaartistica", scrapeCulturaArtistica, upsertEvents),
   ]);
 
   console.log("\n──────────────────────────────────────────");

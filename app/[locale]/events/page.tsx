@@ -103,7 +103,7 @@ export default async function EventsPage({ params, searchParams }: Props) {
     .select("id, start_at")
     .gte("start_at", new Date().toISOString())
     .limit(500);
-  const calEvents = (calData ?? []) as Pick<Event, "id" | "start_at">[];
+                                          const calEvents = (calData ?? []) as Pick<Event, "id" | "start_at">[];
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 flex flex-col gap-8">

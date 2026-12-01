@@ -14,7 +14,7 @@
 import * as cheerio from "cheerio";
 import type { ScrapedEvent } from "../lib/upsertEvents";
 
-const BASE_URL = "https://www.theatrosaopedro.org.br";
+const BASE_URL = "https://theatrosaopedro.art.br";
 const AGENDA_URL = `${BASE_URL}/espetaculos`;
 const VENUE_ID = process.env.SAO_PEDRO_VENUE_ID ?? "";
 

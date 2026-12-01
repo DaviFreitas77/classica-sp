@@ -10,6 +10,7 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "**.theatromunicipal.org.br" },
       { protocol: "https", hostname: "**.theatrosaopedro.org.br" },
       { protocol: "https", hostname: "culturaartistica.com.br" },
+      { protocol: "https", hostname: "culturaartistica.org" },
       { protocol: "https", hostname: "**.supabase.co" },
       { protocol: "https", hostname: "**.supabase.in" },
     ],
