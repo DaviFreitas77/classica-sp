@@ -20,8 +20,9 @@
 import * as dotenv from "dotenv";
 import * as path from "path";
 
-// Load .env.local from repo root (two levels up from services/scraper/)
-dotenv.config({ path: path.resolve(__dirname, "../../.env.local") });
+
+// Load .env from repo root (two levels up from services/scraper/)
+dotenv.config({ path: path.resolve(__dirname, "../../.env") });
 // Also try a local .env if present
 dotenv.config({ path: path.resolve(__dirname, ".env") });
 
