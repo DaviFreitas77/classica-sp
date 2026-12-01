@@ -19,13 +19,16 @@
 
 import * as dotenv from "dotenv";
 import * as path from "path";
+import { fileURLToPath } from "node:url";
 import type { ScrapedEvent } from "./lib/upsertEvents";
 
+const scraperDir = path.dirname(fileURLToPath(import.meta.url));
+
 // Load environment files before dynamically importing modules that use them.
-dotenv.config({ path: path.resolve(__dirname, "../../.env.local") });
-dotenv.config({ path: path.resolve(__dirname, "../../.env") });
+dotenv.config({ path: path.resolve(scraperDir, "../../.env.local") });
+dotenv.config({ path: path.resolve(scraperDir, "../../.env") });
 // Also try a local .env if present
-dotenv.config({ path: path.resolve(__dirname, ".env") });
+dotenv.config({ path: path.resolve(scraperDir, ".env") });
 
 interface ScraperResult {
   source: string;
