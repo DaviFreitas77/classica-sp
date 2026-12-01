@@ -1,0 +1,19 @@
+{
+  "name": "classica-sp-scraper",
+  "version": "0.1.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "scrape": "tsx index.ts"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
+    "cheerio": "^1.0.0",
+    "node-fetch": "^3.3.2"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "tsx": "^4.19.4",
+    "typescript": "^5"
+  }
+}

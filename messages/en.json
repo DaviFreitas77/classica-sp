@@ -1,0 +1,86 @@
+{
+  "nav": {
+    "home": "Home",
+    "events": "Events",
+    "suggest": "Suggest Event",
+    "login": "Sign In",
+    "register": "Sign Up",
+    "profile": "My Profile",
+    "logout": "Sign Out",
+    "admin": "Admin Panel"
+  },
+  "home": {
+    "hero_title": "Classical Music in São Paulo",
+    "hero_subtitle": "Discover concerts, recitals and operas at the finest stages in the state",
+    "featured": "Featured",
+    "upcoming": "Upcoming Events",
+    "see_all": "See all events",
+    "no_featured": "No featured events right now.",
+    "no_upcoming": "No upcoming events found."
+  },
+  "events": {
+    "title": "All Events",
+    "filter_venue": "Venue",
+    "filter_venue_all": "All venues",
+    "filter_date_from": "From",
+    "filter_date_to": "To",
+    "filter_featured": "Featured only",
+    "filter_clear": "Clear filters",
+    "no_events": "No events found.",
+    "buy_tickets": "Buy Tickets",
+    "favorite": "Favorite",
+    "unfavorite": "Unfavorite",
+    "favorited": "Favorited",
+    "login_to_favorite": "Sign in to favorite",
+    "details": "See Details",
+    "date": "Date",
+    "time": "Time",
+    "venue": "Venue",
+    "source": "Source",
+    "featured_badge": "Featured",
+    "back": "← Back to events",
+    "calendar_title": "Events Calendar",
+    "calendar_prev": "Previous month",
+    "calendar_next": "Next month",
+    "loading": "Loading…",
+    "page_of": "{page} of {total}"
+  },
+  "suggest": {
+    "title": "Suggest an Event",
+    "subtitle": "Know a concert that isn't here yet? Let us know!",
+    "field_title": "Event title",
+    "field_description": "Description",
+    "field_venue": "Venue name",
+    "field_date": "Expected date",
+    "field_url": "Event link (optional)",
+    "field_email": "Your contact email",
+    "submit": "Submit Suggestion",
+    "success": "Suggestion sent! We'll review it soon.",
+    "error": "Error submitting. Please try again."
+  },
+  "auth": {
+    "login_title": "Sign In",
+    "register_title": "Sign Up",
+    "email": "Email",
+    "password": "Password",
+    "confirm_password": "Confirm Password",
+    "forgot_password": "Forgot your password?",
+    "login_cta": "Sign In",
+    "register_cta": "Create Account",
+    "or_google": "or continue with Google",
+    "no_account": "Don't have an account?",
+    "already_account": "Already have an account?",
+    "login_required": "Sign in to continue",
+    "login_to_continue": "You need to be signed in to do this.",
+    "close": "Close"
+  },
+  "profile": {
+    "title": "My Profile",
+    "favorites": "Favorited Events",
+    "no_favorites": "You haven't favorited any events yet."
+  },
+  "footer": {
+    "tagline": "Your classical music calendar in SP",
+    "rights": "All rights reserved."
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "nav": {
+    "home": "Início",
+    "events": "Eventos",
+    "suggest": "Sugerir Evento",
+    "login": "Entrar",
+    "register": "Criar Conta",
+    "profile": "Meu Perfil",
+    "logout": "Sair",
+    "admin": "Painel Admin"
+  },
+  "home": {
+    "hero_title": "Música Clássica em São Paulo",
+    "hero_subtitle": "Descubra concertos, recitais e óperas pelos melhores palcos do estado",
+    "featured": "Destaques",
+    "upcoming": "Próximos Eventos",
+    "see_all": "Ver todos os eventos",
+    "no_featured": "Nenhum destaque no momento.",
+    "no_upcoming": "Nenhum evento próximo encontrado."
+  },
+  "events": {
+    "title": "Todos os Eventos",
+    "filter_venue": "Local",
+    "filter_venue_all": "Todos os locais",
+    "filter_date_from": "De",
+    "filter_date_to": "Até",
+    "filter_featured": "Apenas destaques",
+    "filter_clear": "Limpar filtros",
+    "no_events": "Nenhum evento encontrado.",
+    "buy_tickets": "Comprar Ingressos",
+    "favorite": "Favoritar",
+    "unfavorite": "Desfavoritar",
+    "favorited": "Favoritado",
+    "login_to_favorite": "Faça login para favoritar",
+    "details": "Ver Detalhes",
+    "date": "Data",
+    "time": "Horário",
+    "venue": "Local",
+    "source": "Fonte",
+    "featured_badge": "Destaque",
+    "back": "← Voltar aos eventos",
+    "calendar_title": "Calendário de Eventos",
+    "calendar_prev": "Mês anterior",
+    "calendar_next": "Próximo mês",
+    "loading": "Carregando…",
+    "page_of": "{page} de {total}"
+  },
+  "suggest": {
+    "title": "Sugerir um Evento",
+    "subtitle": "Conhece um concerto que ainda não está aqui? Nos conte!",
+    "field_title": "Título do evento",
+    "field_description": "Descrição",
+    "field_venue": "Nome do local",
+    "field_date": "Data esperada",
+    "field_url": "Link do evento (opcional)",
+    "field_email": "Seu e-mail para contato",
+    "submit": "Enviar Sugestão",
+    "success": "Sugestão enviada! Vamos analisar em breve.",
+    "error": "Erro ao enviar. Tente novamente."
+  },
+  "auth": {
+    "login_title": "Entrar",
+    "register_title": "Criar Conta",
+    "email": "E-mail",
+    "password": "Senha",
+    "confirm_password": "Confirmar Senha",
+    "forgot_password": "Esqueceu a senha?",
+    "login_cta": "Entrar",
+    "register_cta": "Criar Conta",
+    "or_google": "ou continue com Google",
+    "no_account": "Não tem conta?",
+    "already_account": "Já tem conta?",
+    "login_required": "Faça login para continuar",
+    "login_to_continue": "Você precisa estar logado para fazer isso.",
+    "close": "Fechar"
+  },
+  "profile": {
+    "title": "Meu Perfil",
+    "favorites": "Eventos Favoritos",
+    "no_favorites": "Você ainda não favoritou nenhum evento."
+  },
+  "footer": {
+    "tagline": "Sua agenda de música clássica em SP",
+    "rights": "Todos os direitos reservados."
+  }
+}
